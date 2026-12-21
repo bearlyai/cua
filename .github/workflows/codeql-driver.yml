@@ -1,0 +1,43 @@
+name: CodeQL (driver)
+on:
+  pull_request:
+    branches: [bearly/0.34]
+    paths: ['libs/cua-driver/rust/**', '.github/workflows/codeql-driver.yml']
+  push:
+    branches: [bearly/0.34]
+    paths: ['libs/cua-driver/rust/**', '.github/workflows/codeql-driver.yml']
+  schedule:
+    - cron: '0 11 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+concurrency:
+  group: codeql-driver-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  analyze:
+    name: CodeQL (${{ matrix.os }})
+    # One run per shipped platform: the extractor reads only the code its own platform would compile.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.1
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: rust
+          build-mode: none
+          # Only this workspace is built into the helper Bearly ships.
+          config: |
+            paths:
+              - libs/cua-driver/rust
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:rust/${{ matrix.os }}
