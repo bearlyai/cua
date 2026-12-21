@@ -19,7 +19,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.34.1-bearly.3"
+version = "0.34.1-bearly.4"
 edition = "2021"
 authors = ["trycua"]
 license = "MIT"
